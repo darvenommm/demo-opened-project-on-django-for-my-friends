@@ -7,6 +7,7 @@ from django.urls import reverse
 
 class Role(models.Model):
     """Справочник ролей: admin, manager, client."""
+
     name = models.CharField("Роль", max_length=50, unique=True)
 
     class Meta:
@@ -20,6 +21,7 @@ class Role(models.Model):
 
 class User(AbstractUser):
     """Кастомный пользователь: ФИО + ссылка на роль."""
+
     full_name = models.CharField("ФИО", max_length=255, blank=True)
     role = models.ForeignKey(
         Role,
@@ -44,6 +46,7 @@ class User(AbstractUser):
 
 class Supplier(models.Model):
     """Справочник поставщиков."""
+
     name = models.CharField("Поставщик", max_length=200, unique=True)
 
     class Meta:
@@ -57,6 +60,7 @@ class Supplier(models.Model):
 
 class Category(models.Model):
     """Справочник категорий"""
+
     name = models.CharField("Категория", max_length=200, unique=True)
 
     class Meta:
@@ -67,8 +71,10 @@ class Category(models.Model):
     def __str__(self):
         return self.name
 
+
 class Manufacturer(models.Model):
     """Справочник производителей."""
+
     name = models.CharField("Производитель", max_length=200, unique=True)
 
     class Meta:
@@ -82,6 +88,7 @@ class Manufacturer(models.Model):
 
 class PickupPoint(models.Model):
     """Пункт выдачи заказов."""
+
     address = models.CharField("Адрес пункта выдачи", max_length=255, unique=True)
 
     class Meta:
@@ -95,6 +102,7 @@ class PickupPoint(models.Model):
 
 class Product(models.Model):
     """Товар в магазине."""
+
     article = models.CharField("Артикул", max_length=50, unique=True)
     name = models.CharField("Наименование", max_length=255)
     description = models.TextField("Описание", blank=True)
@@ -125,13 +133,10 @@ class Product(models.Model):
         Manufacturer,
         verbose_name="Производитель",
         on_delete=models.PROTECT,
-        related_name="products"
+        related_name="products",
     )
     supplier = models.ForeignKey(
-        Supplier,
-        verbose_name="Поставщик",
-        on_delete=models.PROTECT,
-        related_name="products"
+        Supplier, verbose_name="Поставщик", on_delete=models.PROTECT, related_name="products"
     )
 
     @property
@@ -193,7 +198,7 @@ class Order(models.Model):
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        related_name="orders"
+        related_name="orders",
     )
 
     def clean(self):
@@ -211,6 +216,7 @@ class Order(models.Model):
 
 class OrderItem(models.Model):
     """Позиция заказа: товара + количество."""
+
     count = models.PositiveIntegerField("Количество", default=1)
     order = models.ForeignKey(
         Order,

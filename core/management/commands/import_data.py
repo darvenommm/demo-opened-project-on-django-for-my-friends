@@ -19,7 +19,6 @@ from core.models import (
     User,
 )
 
-
 DATA_DIR = Path(settings.BASE_DIR) / "import_data"
 
 
@@ -67,7 +66,7 @@ class Command(BaseCommand):
                 discount,
                 quantity,
                 description,
-                photo
+                photo,
             ) = row
 
             supplier, _ = Supplier.objects.get_or_create(name=str(supplier_name).strip())
@@ -88,7 +87,7 @@ class Command(BaseCommand):
                     "unit": unit,
                     "quantity": quantity,
                     "discount": discount,
-                }
+                },
             )
 
             if photo:
@@ -105,7 +104,7 @@ class Command(BaseCommand):
         for row in rows("users.xlsx"):
             role_name, fio, login, password = row
 
-            role, _  = Role.objects.get_or_create(name=str(role_name).strip())
+            role, _ = Role.objects.get_or_create(name=str(role_name).strip())
 
             if not User.objects.filter(username=str(login).strip()).exists():
                 user = User(username=str(login).strip(), full_name=str(fio).strip(), role=role)
@@ -125,7 +124,7 @@ class Command(BaseCommand):
                 client_name,
                 receive_code,
                 status,
-                *_
+                *_,
             ) = row
 
             pickup_point, _ = PickupPoint.objects.get_or_create(
@@ -141,7 +140,7 @@ class Command(BaseCommand):
                     "receive_code": str(receive_code).strip(),
                     "client_name": str(client_name).strip(),
                     "pickup_point": pickup_point,
-                }
+                },
             )
 
             if created:
