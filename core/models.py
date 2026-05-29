@@ -180,6 +180,7 @@ class Order(models.Model):
     delivery_date = models.DateField("Дата выдачи", null=True, blank=True)
     client_name = models.CharField("ФИО клиента", max_length=255, blank=True)
     status = models.CharField("Статус", max_length=50, choices=Status, default=Status.NEW)
+    receive_code = models.CharField("Код для получения", max_length=10, blank=True)
     pickup_point = models.ForeignKey(
         PickupPoint,
         verbose_name="Пункт выдачи",
