@@ -1,0 +1,43 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}Товары{% endblock title %}
+{% block h1 %}Список товаров{% endblock h1 %}
+{% block content %}
+{% if products %}
+<ul class="products">
+  {% for product in products %}
+  <li
+  class="products--product
+  {% if product.discount > 15 %}products--product-sale{% endif %}
+  {% if product.quantity == 0 %}products--product-empty{% endif %}"
+  >
+  <div class="products--photo">
+    {% if product.photo %}
+    <img src="{{ product.photo.url }}" alt="{{ product.name }}.">
+    {% else %}
+    <img src="{% static "images/picture.png" %}" alt="Нет фото.">
+    {% endif %}
+  </div>
+  <div class="products--product-info">
+    <span class="products--product-field">{{ product.name }}</span>
+    <span class="products--product-field">{{ product.article }}</span>
+    <span class="products--product-field">{{ product.category.name }}</span>
+      <span class="products--product-field">{{ product.manufacturer.name }}</span>
+      <span class="products--product-field">{{ product.supplier.name }}</span>
+      <span class="products--product-field">{{ product.quantity }} {{ product.unit }}</span>
+      <div class="products--product-price">
+        {% if product.has_discount %}
+        <span class="products--old-price">{{ product.price }}</span>
+        <span class="products--new-price">{{ product.final_price }}</span>
+        {% else %}
+        <span class="products--new-price">{{ product.price }}</span>
+        {% endif %}
+      </div>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>Товары не найдены</p>
+{% endif %}
+{% endblock content %}

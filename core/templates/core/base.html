@@ -1,0 +1,42 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8">
+    <title>{% block title %}ООО Диджей Ебан{% endblock title %}</title>
+    <link rel="stylesheet" href="{% static "css/styles.css" %}">
+    <link rel="icon" href="{% static "images/favicon.ico" %}" type="image/x-icon">
+  </head>
+  <body>
+    <header class="header">
+      <div class="header__brand">
+        <img class="header__image" src="{% static "images/icon.png" %}" alt="Логотип.">
+        <span class="header__text">ООО Диджей Ебан</span>
+      </div>
+      <div class="header__user">
+        {% if user.is_authenticated  %}
+        <span class="header__role">{{ user.role.name|default:"-" }}</span>
+        <span class="header__username">{{ user.full_name|default:user.username }}</span>
+        <from class="header__form" action="{% url "logout" %}" method="post">
+          {% csrf_token %}
+          <button class="header__logout" type="submit">Выйти</button>
+        </from>
+        {% else %}
+        <span class="header__role">Гость</span>
+        <a class="header__login" href="{% url "login" %}">Войти</a>
+        {% endif %}
+      </div>
+    </header>
+    <main class="container">
+      <h1>{% block h1 %}{% endblock h1 %}</h1>
+      {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+        <div class="messages__message messages__{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% block content %}{% endblock content %}
+    </main>
+  </body>
+</html>

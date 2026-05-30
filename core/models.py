@@ -34,11 +34,11 @@ class User(AbstractUser):
 
     @property
     def is_admin(self):
-        return bool(self.role and self.role.name == "admin")
+        return bool(self.role and self.role.name == "Администратор")
 
     @property
     def is_manager(self):
-        return bool(self.role and self.role.name == "manager")
+        return bool(self.role and self.role.name == "Менеджер")
 
     def __str__(self):
         return self.full_name or self.username
