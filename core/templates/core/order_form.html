@@ -1,0 +1,16 @@
+{% extends "core/base.html" %}
+{% block title %}{% if object %}Редактирование заказа{% else %}Новый заказ{% endif %}{% endblock %}
+{% block h1 %}{% if object %}Редактирование заказа №{{ object.pk }}{% else %}Добавление заказа{% endif %}{% endblock %}
+{% block content %}
+<form method="post" class="model-form">
+    {% csrf_token %}
+    {% for field in form %}
+    <p>
+        <label>{{ field.label }}{{ field }}</label>
+        {% if field.errors %}<span class="msg msg-error">{{ field.errors|striptags }}</span>{% endif %}
+    </p>
+    {% endfor %}
+    <button type="submit">Сохранить</button>
+    <a href="{% url 'order_list' %}" class="btn">Отмена</a>
+</form>
+{% endblock %}

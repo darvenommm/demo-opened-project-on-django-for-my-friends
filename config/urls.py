@@ -23,11 +23,20 @@ from django.contrib.auth.views import LogoutView
 
 from core import views
 
+
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", views.UserLoginView.as_view(), name="login"),
     path("logout/", LogoutView.as_view(), name="logout"),
     path("products/", views.ProductListView.as_view(), name="product_list"),
+    path("products/add/", views.ProductCreateView.as_view(), name="product_create"),
+    path("products/<int:pk>/edit", views.ProductUpdateView.as_view(), name="product_edit"),
+    path("products/<int:pk>/edit/cancel/", views.ProductEditCancelView.as_view(), name="product_edit_cancel"),
+    path("products/<int:pk>/delete/", views.ProductDeleteView.as_view(), name="product_delete"),
+    path("orders/", views.OrderListView.as_view(), name="order_list"),
+    path("orders/add/", views.OrderCreateView.as_view(), name="order_create"),
+    path("orders/<int:pk>/edit/", views.OrderUpdateView.as_view(), name="order_edit"),
+    path("orders/<int:pk>/delete/", views.OrderDeleteView.as_view(), name="order_delete"),
 ]
 
 

@@ -1,0 +1,22 @@
+{% block title %}{% if is_edit %}Редактирование товара{% else %}Новый товар{% endif %}{% endblock %}
+{% block h1 %}{% if is_edit %}Редактирование товара{% else %}Добавление товара{% endif %}{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="model-form">
+    {% csrf_token %}
+    {% if is_edit %}
+    <p><label>ID (только чтение)<input type="text" value="{{ object.pk }}" readonly></label></p>
+    {% endif %}
+    {% for field in form %}
+    <p>
+      <label>{{ field.label }}{{ field }}</label>
+      {% if field.errors %}<span class="msg msg-error">{{ field.errors|striptags }}</span>{% endif %}
+    </p>
+    {% endfor %}
+    <button type="submit">Сохранить</button>
+    {% if is_edit %}
+        <a href="{% url 'product_edit_cancel' object.pk %}" class="btn">Отмена</a>
+    {% else %}
+        <a href="{% url 'product_list' %}" class="btn">Отмена</a>
+    {% endif %}
+</form>
+{% endblock %}

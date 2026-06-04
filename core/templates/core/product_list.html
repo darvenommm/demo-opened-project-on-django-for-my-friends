@@ -3,34 +3,81 @@
 {% block title %}Товары{% endblock title %}
 {% block h1 %}Список товаров{% endblock h1 %}
 {% block content %}
+
+{% if can_manage %}
+<form method="get" id="filter-form">
+  <input
+    value="{{ current_search }}"
+    type="text"
+    name="search"
+    placeholder="Поиск"
+  >
+  <select name="supplier">
+    <option value="all">Все поставщики</option>
+    {% for supplier in suppliers %}
+    <option value="{{ supplier.id }}" {% if current_supplier == supplier.id|stringformat:"s" %}selected{% endif %}>{{ supplier.name }}</option>
+    {% endfor %}
+  </select>
+  <select name="sort">
+    <option value="">Сортировка по количеству</option>
+    <option value="asc" {% if current_sort == "asc" %}selected{% endif %}>Количество вверх</option>
+    <option value="desc" {% if current_sort == "desc" %}selected{% endif %}>Количество вниз</option>
+  </select>
+</form>
+{% endif %}
+
+{% if user.is_admin %}
+<p>
+  <a href="{% url "product_create" %}">Добавить товар</a>
+</p>
+{% endif %}
+{% if user.is_admin or user.is_manager %}
+<p>
+  <a href="{% url "order_list" %}">Заказы</a>
+</p>
+{% endif %}
+
 {% if products %}
 <ul class="products">
   {% for product in products %}
   <li
-  class="products--product
-  {% if product.discount > 15 %}products--product-sale{% endif %}
-  {% if product.quantity == 0 %}products--product-empty{% endif %}"
+    class="products--product
+    {% if product.discount > 15 %}products--product-sale{% endif %}
+    {% if product.quantity == 0 %}products--product-empty{% endif %}"
   >
-  <div class="products--photo">
-    {% if product.photo %}
-    <img src="{{ product.photo.url }}" alt="{{ product.name }}.">
-    {% else %}
-    <img src="{% static "images/picture.png" %}" alt="Нет фото.">
-    {% endif %}
-  </div>
-  <div class="products--product-info">
-    <span class="products--product-field">{{ product.name }}</span>
-    <span class="products--product-field">{{ product.article }}</span>
-    <span class="products--product-field">{{ product.category.name }}</span>
-      <span class="products--product-field">{{ product.manufacturer.name }}</span>
-      <span class="products--product-field">{{ product.supplier.name }}</span>
-      <span class="products--product-field">{{ product.quantity }} {{ product.unit }}</span>
+    <div class="products--photo">
+      {% if product.photo %}
+      <img src="{{ product.photo.url }}" alt="{{ product.name }}.">
+      {% else %}
+      <img src="{% static "images/picture.png" %}" alt="Нет фото.">
+      {% endif %}
+    </div>
+    <div class="products--product-info">
+      {% if user.is_admin %}
+      <p>
+        <a href="{% url "product_edit" product.pk %}">Изменить товар</a>
+      </p>
+      {% endif %}
+      <p class="products--product-field">{{ product.name }}</p>
+      <p class="products--product-field">{{ product.article }}</p>
+      <p class="products--product-field">{{ product.category.name }}</p>
+      <p class="products--product-field">{{ product.manufacturer.name }}</p>
+      <p class="products--product-field">{{ product.supplier.name }}</p>
+      <p class="products--product-field">{{ product.quantity }} {{ product.unit }}</p>
       <div class="products--product-price">
         {% if product.has_discount %}
-        <span class="products--old-price">{{ product.price }}</span>
-        <span class="products--new-price">{{ product.final_price }}</span>
+        <p class="products--old-price">{{ product.price }}</p>
+        <p class="products--new-price">{{ product.final_price }}</p>
         {% else %}
-        <span class="products--new-price">{{ product.price }}</span>
+        <p class="products--new-price">{{ product.price }}</p>
+        {% endif %}
+      </div>
+      <div>
+        {% if user.is_admin %}
+        <form action="{% url "product_delete" product.pk %}" method="post">
+          {% csrf_token %}
+          <button type="submit">Удалить</button>
+        </form>
         {% endif %}
       </div>
     </div>
@@ -41,3 +88,7 @@
 <p>Товары не найдены</p>
 {% endif %}
 {% endblock content %}
+
+{% block scripts %}
+<script src="{% static "css/products.js" %}" defer></script>
+{% endblock scripts %}

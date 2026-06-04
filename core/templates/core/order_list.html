@@ -1,0 +1,37 @@
+{% extends "core/base.html" %}
+{% block title %}Заказы — ООО «Обувь»{% endblock %}
+{% block h1 %}Заказы{% endblock %}
+{% block content %}
+<p>
+    <a href="{% url 'product_list' %}" class="btn">← Назад к товарам</a>
+    {% if user.is_admin %}<a href="{% url 'order_create' %}" class="btn">Добавить заказ</a>{% endif %}
+</p>
+
+<div class="product-list">
+    {% for order in orders %}
+    <div class="card order-card">
+        <div class="card-info">
+            <strong>Заказ №{{ order.pk }}</strong> — {{ order.status }}
+            <div class="muted">Пункт выдачи: {{ order.pickup_point.address }}</div>
+            <div class="muted">Дата заказа: {{ order.order_date }} · Дата выдачи: {{ order.delivery_date|default:"—" }}</div>
+            <div class="muted">Клиент: {{ order.client_name|default:"—" }}</div>
+            <div>Состав:
+                {% for item in order.items.all %}{{ item.product.article }} ×{{ item.count }}{% if not forloop.last %},
+{% endif %}{% endfor %}
+            </div>
+        </div>
+        {% if user.is_admin %}
+        <div class="card-discount">
+            <a href="{% url 'order_edit' order.pk %}" class="btn">Изменить</a>
+            <form action="{% url 'order_delete' order.pk %}" method="post" style="display:inline">
+                {% csrf_token %}
+                <button type="submit" onclick="return confirm('Удалить заказ №{{ order.pk }}?')">Удалить</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+    {% empty %}
+    <p>Заказов нет.</p>
+    {% endfor %}
+</div>
+{% endblock %}
